@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/linkedin",
+      "destination": "https://www.linkedin.com/feed/?shareActive=true",
+      "permanent": false
+    }
+  ]
+}
