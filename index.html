@@ -201,7 +201,7 @@ function phase(){const n=nowIST();if(n.date>EVT||(n.date===EVT&&n.min>=1050))ret
 const HALLS={sem:{n:'Seminar Hall',fl:'Ground floor'},pan:{n:'Panel Room',fl:'2nd floor'},asm:{n:'Assembly Hall',fl:'3rd floor'}};
 const PRO={
  sem:[['The hidden JVM tax of AI agents','talk'],['Workshop: Agentic Java with Eclipse Theia AI','workshop'],['Primitives in Patterns','talk'],['Scale More, Spend Less: Modern Java','talk'],['Running LLMs natively on the JVM','talk'],['Project Valhalla','talk']],
- pan:[['Resilient AI Agents in Java','talk'],['Workshop: MCP Applications with Spring AI','workshop'],['Modern Java for Data Science & AI','talk'],['System Models, JEV: What is it?','talk'],['Agentic Patterns for Enterprise AI','talk'],['To be announced','tba']],
+ pan:[['Resilient AI Agents in Java','talk'],['Workshop: MCP Applications with Spring AI','workshop'],['Modern Java for Data Science & AI','talk'],['System Models, JEV: What is it?','talk'],['Agentic Patterns for Enterprise AI','talk']],
  asm:[['85% Leaner: Hidden Cost of AI Agents','talk'],['Work-a-thon: Black Friday Meltdown','workathon'],['How AI Coding Agents Actually Work','talk'],["Don't Trust the Prompt: Secure AI",'talk'],['CausalAI: Root Cause Analysis','talk'],['Who Verifies AI-Written Logic?','talk']]};
 const KIND={workshop:'Workshop',workathon:'Work-a-thon',tba:'To be announced'};
 const V={
@@ -244,7 +244,7 @@ function renderSched(){
   if(a.brk){if(flt!=='saved'&&flt!=='saved')body=`<div class="brk">${esc(a.brk.t)}<span>${esc(a.brk.d)}</span></div>`}
   else{const parts=[];
    if(a.items)a.items.forEach(i=>{if(keep(i.tr)&&(flt!=='saved'||saved.includes(i.id)))parts.push(itemHTML(i))});
-   if(a.rooms!=null&&flt!=='s'){const r=['sem','pan','asm'].filter(k=>flt!=='saved'||saved.includes(`${k}-${a.rooms}`));if(r.length)parts.push(`<div class="rooms">${r.map(k=>roomHTML(k,a.rooms)).join('')}</div>`)}
+   if(a.rooms!=null&&flt!=='s'){const r=['sem','pan','asm'].filter(k=>PRO[k][a.rooms]&&(flt!=='saved'||saved.includes(`${k}-${a.rooms}`)));if(r.length)parts.push(`<div class="rooms">${r.map(k=>roomHTML(k,a.rooms)).join('')}</div>`)}
    if(a.extra)a.extra.forEach(i=>{if(keep(i.tr)&&(flt!=='saved'||saved.includes(i.id)))parts.push(itemHTML(i))});
    body=parts.join('')}
   if(!body)return;
