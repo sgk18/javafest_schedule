@@ -54,7 +54,7 @@ h2{font-size:clamp(28px,5vw,36px);font-weight:800;letter-spacing:-.02em;line-hei
 .note{font-size:14px;color:var(--mu2);margin-top:3px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .tag{padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
-.tag.stu{background:#5b86ff2e;color:#cdddff}.tag.pro{background:#ff9a2e2b;color:#ffd7a8}.tag.kind{background:#ffffff16;color:#fff}
+.tag.pro{background:#ff9a2e2b;color:#ffd7a8}.tag.kind{background:#ffffff16;color:#fff}
 .rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .rooms .it{background:var(--bg2);border-radius:12px;padding:16px}
 .rooms .it h3{font-size:17px}
@@ -152,9 +152,6 @@ footer .tile{display:inline-block;background:#fff;border-radius:10px;padding:5px
 
   <section id="schedule">
     <h2>Schedule</h2><p class="sub">Tap a location to see it on the map. Star a session to save it.</p>
-    <div class="filters" id="filters">
-      <button class="f on" data-f="all">All</button><button class="f" data-f="s">Student Track</button><button class="f" data-f="p">Professional Track</button>
-    </div>
     <div id="sched"></div>
   </section>
 
@@ -170,8 +167,7 @@ footer .tile{display:inline-block;background:#fff;border-radius:10px;padding:5px
   </section>
 
   <section id="speakers">
-    <h2>Speakers</h2><p class="sub">24 speakers across both tracks.</p>
-    <div class="filters" id="sfilt" style="position:static;padding:0 0 16px"><button class="f on" data-s="all">All</button><button class="f" data-s="stu">Student Track</button><button class="f" data-s="pro">Professional Track</button></div>
+    <h2>Speakers</h2><p class="sub">24 speakers.</p>
     <div class="sg" id="sg"></div>
   </section>
 
@@ -202,29 +198,28 @@ const EVT='2026-12-05';
 function nowIST(){const q=new URLSearchParams(location.search).get('now');let ts=Date.now();if(q){const t=Date.parse(q+'+05:30');if(!isNaN(t))ts=t}const d=new Date(ts+330*60000);return{ts,date:d.toISOString().slice(0,10),min:d.getUTCHours()*60+d.getUTCMinutes()}}
 function phase(){const n=nowIST();if(n.date>EVT||(n.date===EVT&&n.min>=1050))return'after';if(n.date===EVT&&n.min>=510)return'live';return'before'}
 
-const HALLS={sem:{n:'Seminar Hall',fl:'Ground floor'},pan:{n:'Panel Room',fl:'1st floor'},asm:{n:'Assembly Hall',fl:'3rd floor'}};
+const HALLS={sem:{n:'Seminar Hall',fl:'Ground floor'},pan:{n:'Panel Room',fl:'2nd floor'},asm:{n:'Assembly Hall',fl:'3rd floor'}};
 const PRO={
  sem:[['The hidden JVM tax of AI agents','talk'],['Workshop: Agentic Java with Eclipse Theia AI','workshop'],['Primitives in Patterns','talk'],['Scale More, Spend Less: Modern Java','talk'],['Running LLMs natively on the JVM','talk'],['Project Valhalla','talk']],
  pan:[['Resilient AI Agents in Java','talk'],['Workshop: MCP Applications with Spring AI','workshop'],['Modern Java for Data Science & AI','talk'],['System Models, JEV: What is it?','talk'],['Agentic Patterns for Enterprise AI','talk'],['To be announced','tba']],
  asm:[['85% Leaner: Hidden Cost of AI Agents','talk'],['Work-a-thon: Black Friday Meltdown','workathon'],['How AI Coding Agents Actually Work','talk'],["Don't Trust the Prompt: Secure AI",'talk'],['CausalAI: Root Cause Analysis','talk'],['Who Verifies AI-Written Logic?','talk']]};
 const KIND={workshop:'Workshop',workathon:'Work-a-thon',tba:'To be announced'};
 const V={
- audi:{n:1,c:'#ff2d95',name:'Audi Block',tag:'Registration, help desk, Student Track talks',photo:IMG.AU,gm:'Audi Block, CHRIST University Central Campus Hosur Road Bengaluru',
-  rows:[['Ground floor, from 8:30 AM','Registration and help desk','Show your QR and collect your wristband (T-shirt and lunch pass). The help desk stays open all day.'],['11:00 AM to 1:00 PM','Student Track talks','Who Gets Hired Next? by Vivek Sridhar. India and Open Source by Samir Kamerkar.']],
+ audi:{n:1,c:'#ff2d95',name:'Audi Block',tag:'Registration and help desk',photo:IMG.AU,gm:'Audi Block, CHRIST University Central Campus Hosur Road Bengaluru',
+  rows:[['Ground floor, from 8:30 AM','Registration and help desk','Show your QR and collect your wristband (T-shirt and lunch pass). The help desk stays open all day.']],
   steps:['Enter through the Front Gate on Hosur Road.','Follow Campus Road. Audi Block is the first big building on your right, next to Junior College.','Registration and the help desk are on the ground floor.']},
  central:{n:2,c:'#8b5cff',name:'Central Block',tag:'Inauguration, keynote, panel, lunch',photo:IMG.CV,gm:'Central Block, CHRIST University Central Campus Hosur Road Bengaluru',
-  rows:[['9th floor, from 9:00 AM','Campus View','Inauguration, keynote Java for an AI World by Praveen Mohan (Oracle), and the student panel.'],['Basement, 12:30 PM to 2:00 PM','Gourmet','Lunch and networking. Bring your wristband.']],
-  steps:['Enter through the Front Gate on Hosur Road.','Follow Campus Road past Audi Block and Junior College.','Central Block, the tall tower, is on your right. Campus View is on the 9th floor and Gourmet is in the basement.']},
+  rows:[['10th floor, from 9:00 AM','Campus View','Inauguration, keynote Java for an AI World by Praveen Mohan (Oracle), and the panel discussion.'],['Basement, 12:30 PM to 2:00 PM','Gourmet','Lunch and networking. Bring your wristband.']],
+  steps:['Enter through the Front Gate on Hosur Road.','Follow Campus Road past Audi Block and Junior College.','Central Block, the tall tower, is on your right. Campus View is on the 10th floor and Gourmet is in the basement.']},
  b2:{n:3,c:'#ff9a2e',name:'Block 2',tag:'Professional Track halls, tea break, closure',photo:IMG.B2,gm:'Block 2, CHRIST University Central Campus Hosur Road Bengaluru',
-  rows:[['Ground floor','Seminar Hall','Core Java sessions.'],['1st floor','Panel Room','Enterprise sessions.'],['3rd floor','Assembly Hall','DevOps and AI sessions.']],
+  rows:[['Ground floor','Seminar Hall','Core Java sessions.'],['2nd floor','Panel Room','Enterprise sessions.'],['3rd floor','Assembly Hall','DevOps and AI sessions.']],
   steps:['Enter through the Front Gate on Hosur Road.','Keep following Campus Road past Audi Block and Central Block.','Block 2 is on your left-hand side, across from the football ground and the hostel.']}};
 const AG=[
  {m:510,items:[{id:'reg',h:'Registration opens',loc:'Ground floor, Audi Block',v:'audi',tr:'sp',note:'Show your QR and collect your wristband.'}]},
- {m:540,items:[{id:'inaug',h:'Inauguration',loc:'Audi Block',v:'audi',tr:'sp'}]},
+ {m:540,items:[{id:'inaug',h:'Inauguration',loc:'Campus View, Central Block',v:'central',tr:'sp'}]},
  {m:570,items:[{id:'key',h:'Keynote: Java for an AI World',loc:'Campus View, Central Block',v:'central',tr:'sp',note:'Praveen Mohan, Oracle'}]},
- {m:605,items:[{id:'panel',h:'Panel: Beyond Coding',loc:'Campus View, Central Block',v:'central',tr:'s',note:'For students'}]},
  {m:615,end:660,rooms:0},
- {m:660,end:750,rooms:1,extra:[{id:'stalk',h:'Student Track talks',loc:'Audi Block',v:'audi',tr:'s',note:'11:00 AM to 1:00 PM. Who Gets Hired Next? and India and Open Source.'}]},
+ {m:660,end:750,rooms:1},
  {m:750,brk:{t:'Lunch and networking',d:'Gourmet, basement of Central Block, 12:30 PM to 2:00 PM. Bring your wristband.'}},
  {m:780,items:[{id:'goodies',h:'Goodies and T-shirt collection',loc:'1:00 PM to 1:45 PM',tr:'p'}]},
  {m:840,end:870,rooms:2},{m:870,end:930,rooms:3},
@@ -235,8 +230,8 @@ const AG=[
 const CONTACTS=[{n:'Souvik',r:'JUG helpline',p:'9933333497',d:'99333 33497'},{n:'Suryachalam V M',r:'Student Coordinator',p:'9844588551',d:'98445 88551'},{n:'Dr Arokia Paul Rajan R',r:'Event contact',p:'9443459242',d:'94434 59242'}];
 
 let flt='all',saved=[];
-const TT={s:'<span class="tag stu">Student Track</span>',p:'<span class="tag pro">Professional Track</span>'};
-const tags=t=>(t.includes('s')?TT.s:'')+(t.includes('p')?TT.p:'');
+const TT={p:'<span class="tag pro">Professional Track</span>'};
+const tags=t=>(t.includes('p')?TT.p:'');
 const keep=tr=>flt==='all'||flt==='saved'||tr.includes(flt);
 const star=()=>'';
 function itemHTML(it){return `<article class="it">${star(it.id,saved.includes(it.id))}<div class="now-tag">Now</div><h3>${esc(it.h)}</h3><div class="meta">${it.v?`<button data-venue="${it.v}">${esc(it.loc)}</button>`:esc(it.loc)}</div>${it.note?`<div class="note">${esc(it.note)}</div>`:''}<div class="tags">${tags(it.tr)}</div></article>`}
