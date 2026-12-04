@@ -206,7 +206,7 @@ const PRO={
 const KIND={workshop:'Workshop',workathon:'Work-a-thon',tba:'To be announced'};
 const V={
  audi:{n:1,c:'#ff2d95',name:'Audi Block',tag:'Registration and help desk',photo:IMG.AU,gm:'Audi Block, CHRIST University Central Campus Hosur Road Bengaluru',
-  rows:[['Ground floor, from 8:30 AM','Registration and help desk','Show your QR and collect your wristband (T-shirt and lunch pass). The help desk stays open all day.']],
+  rows:[['From 8:30 AM','Registration and help desk','Show your QR and collect your wristband. The help desk stays open all day.']],
   steps:['Enter through the Front Gate on Hosur Road.','Follow Campus Road. Audi Block is the first big building on your right, next to Junior College.','Registration and the help desk are on the ground floor.']},
  central:{n:2,c:'#8b5cff',name:'Central Block',tag:'Inauguration, keynote, panel, lunch',photo:IMG.CV,gm:'Central Block, CHRIST University Central Campus Hosur Road Bengaluru',
   rows:[['10th floor, from 9:00 AM','Campus View','Inauguration, keynote Java for an AI World by Praveen Mohan (Oracle), and the panel discussion.'],['Basement, 12:30 PM to 2:00 PM','Gourmet','Lunch and networking. Bring your wristband.']],
@@ -215,15 +215,14 @@ const V={
   rows:[['Ground floor','Seminar Hall','Core Java sessions.'],['2nd floor','Panel Room','Enterprise sessions.'],['3rd floor','Assembly Hall','DevOps and AI sessions.']],
   steps:['Enter through the Front Gate on Hosur Road.','Keep following Campus Road past Audi Block and Central Block.','Block 2 is on your left-hand side, across from the football ground and the hostel.']}};
 const AG=[
- {m:510,items:[{id:'reg',h:'Registration opens',loc:'Ground floor, Audi Block',v:'audi',tr:'sp',note:'Show your QR and collect your wristband.'}]},
+ {m:510,items:[{id:'reg',h:'Registration opens',loc:'Audi Block',v:'audi',tr:'sp',note:'Show your QR and collect your wristband.'}]},
  {m:540,items:[{id:'inaug',h:'Inauguration',loc:'Campus View, Central Block',v:'central',tr:'sp'}]},
  {m:570,items:[{id:'key',h:'Keynote: Java for an AI World',loc:'Campus View, Central Block',v:'central',tr:'sp',note:'Praveen Mohan, Oracle'}]},
  {m:615,end:660,rooms:0},
  {m:660,end:750,rooms:1},
  {m:750,brk:{t:'Lunch and networking',d:'Gourmet, basement of Central Block, 12:30 PM to 2:00 PM. Bring your wristband.'}},
- {m:780,items:[{id:'goodies',h:'Goodies and T-shirt collection',loc:'1:00 PM to 1:45 PM',tr:'p'}]},
  {m:840,end:870,rooms:2},{m:870,end:930,rooms:3},
- {m:930,brk:{t:'Tea break',d:'3:30 PM to 3:45 PM, Block 2'}},
+ {m:930,brk:{t:'Tea break',d:'3:30 PM to 3:45 PM, Block 2'},items:[{id:'goodies',h:'Goodie Collection',loc:'Block 2, Ground floor',v:'b2',tr:'p'}]},
  {m:945,end:990,rooms:4},{m:990,end:1030,rooms:5},
  {m:1020,items:[{id:'close',h:'Conference closure',loc:'Block 2',v:'b2',tr:'p'}]}
 ];
@@ -241,7 +240,7 @@ function renderSched(){
  let out='';
  AG.forEach(a=>{
   const t=fmt(a.m).split(' ');let body='';
-  if(a.brk){if(flt!=='saved'&&flt!=='saved')body=`<div class="brk">${esc(a.brk.t)}<span>${esc(a.brk.d)}</span></div>`}
+  if(a.brk){if(flt!=='saved')body=`<div class="brk">${esc(a.brk.t)}<span>${esc(a.brk.d)}</span></div>`;if(a.items)a.items.forEach(i=>{if(keep(i.tr)&&(flt!=='saved'||saved.includes(i.id)))body+=itemHTML(i)})}
   else{const parts=[];
    if(a.items)a.items.forEach(i=>{if(keep(i.tr)&&(flt!=='saved'||saved.includes(i.id)))parts.push(itemHTML(i))});
    if(a.rooms!=null&&flt!=='s'){const r=['sem','pan','asm'].filter(k=>PRO[k][a.rooms]&&(flt!=='saved'||saved.includes(`${k}-${a.rooms}`)));if(r.length)parts.push(`<div class="rooms">${r.map(k=>roomHTML(k,a.rooms)).join('')}</div>`)}
@@ -260,7 +259,7 @@ function markNow(){const ph=phase(),n=nowIST(),slots=$$('.slot');slots.forEach(s
 function status(){const ph=phase(),n=nowIST(),st=$('#status');
  if(ph==='live'){let cur=null;AG.forEach(a=>{if(a.m<=n.min&&(a.items||a.brk||a.rooms!=null))cur=a});const name=cur?(cur.brk?cur.brk.t:cur.items?cur.items[0].h:'Professional Track sessions'):'';st.innerHTML=`<span class="live">Live now</span><b>${esc(name)}</b>`}
  else if(ph==='after')st.innerHTML=`<b>Thank you for joining JavaFest 2026.</b>`;
- else{const days=Math.ceil((Date.parse('2026-12-05T08:30:00+05:30')-n.ts)/864e5);st.innerHTML=`<b>Registration opens at 8:30 AM</b><span>Audi Block, ground floor${days>0?`. ${days} day${days>1?'s':''} to go.`:''}</span>`}}
+ else{const days=Math.ceil((Date.parse('2026-12-05T08:30:00+05:30')-n.ts)/864e5);st.innerHTML=`<b>Registration opens at 8:30 AM</b><span>Audi Block${days>0?`. ${days} day${days>1?'s':''} to go.`:''}</span>`}}
 
 /* ---------- illustrated isometric campus map ---------- */
 const MA=7.8,MB=4.5,MX=520,MY=330;
